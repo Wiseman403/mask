@@ -2,7 +2,6 @@ import { CONFIG } from '../config.js';
 import { log, warn, err } from '../utils/logger.js';
 import { errMsg } from '../utils/errors.js';
 import { haptic } from '../utils/haptic.js';
-import { loadScript } from '../utils/dom.js';
 import { AppState } from '../core/AppState.js';
 import { NotificationSystem } from '../services/NotificationSystem.js';
 import { PerformanceMonitor } from '../services/PerformanceMonitor.js';
@@ -11,7 +10,11 @@ import { UIController } from '../ui/UIController.js';
 import { AREngine } from '../engines/AREngine.js';
 import { DemoEngine } from '../engines/DemoEngine.js';
 
-const MINDAR_CDN_URL = 'https://cdn.jsdelivr.net/npm/mind-ar@1.2.5/dist/mindar-face-three.prod.js';
+// MindAR 1.2.5 ships `dist/mindar-face-three.prod.js` as an ES module (not UMD),
+// so it must be loaded via dynamic import() — a classic <script src> throws
+// SyntaxError on the top-level `import` statements and never attaches
+// window.MINDAR.FACE. The module imports "three" which our importmap resolves.
+const MINDAR_ESM_URL = 'https://cdn.jsdelivr.net/npm/mind-ar@1.2.5/dist/mindar-face-three.prod.js';
 
 /**
  * App — orchestrator. Owns the singleton instances of every subsystem and
@@ -59,9 +62,18 @@ export class App {
             updateBoot(CONFIG.app.boot.stages[1].msg);
             const loadStart = performance.now();
             try {
-                await loadScript(MINDAR_CDN_URL);
-                this.mindARLoaded = !!(window.MINDAR && window.MINDAR.FACE);
-                if (!this.mindARLoaded) warn('MindAR script loaded but MINDAR.FACE global missing');
+                const mod = await import(/* @vite-ignore */ MINDAR_ESM_URL);
+                // The module sets window.MINDAR.FACE.MindARThree as a side effect,
+                // but defensively fall back to the module's own export if needed.
+                if (!(window.MINDAR && window.MINDAR.FACE)) {
+                    window.MINDAR = window.MINDAR || {};
+                    window.MINDAR.FACE = window.MINDAR.FACE || {};
+                }
+                if (!window.MINDAR.FACE.MindARThree && mod?.MindARThree) {
+                    window.MINDAR.FACE.MindARThree = mod.MindARThree;
+                }
+                this.mindARLoaded = !!(window.MINDAR?.FACE?.MindARThree);
+                if (!this.mindARLoaded) warn('MindAR module loaded but MindARThree export missing');
             } catch (e) {
                 warn('MindAR load failed, demo mode only:', errMsg(e));
             }
@@ -84,9 +96,23 @@ export class App {
             await this.delay(400);
 
             if (this.mindARLoaded) {
+                // Camera AR requires a secure context (HTTPS or localhost). Warn
+                // explicitly — MindAR would otherwise fail later with an opaque
+                // permission/getUserMedia error.
+                if (!window.isSecureContext) {
+                    this.notify.push(
+                        'INSECURE CONTEXT',
+                        'Camera AR requires HTTPS. Serve over https:// or localhost.',
+                        'warn',
+                        6000,
+                    );
+                }
                 this.showPermissionOverlay();
             } else {
-                this.notify.push('AR UNAVAILABLE', 'MindAR failed to load. Running demo mode.', 'warn', 4000);
+                const reason = !window.isSecureContext
+                    ? 'Needs HTTPS to load AR module. Running demo mode.'
+                    : 'MindAR failed to load. Running demo mode.';
+                this.notify.push('AR UNAVAILABLE', reason, 'warn', 4000);
                 await this.startDemo();
             }
         } catch (e) {
