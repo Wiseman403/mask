@@ -1,0 +1,188 @@
+/* ══════════════════════════════════════════════════════════════════
+   SETTINGS DIALOG + PERMISSION OVERLAY
+   ══════════════════════════════════════════════════════════════════ */
+
+/* ─── SETTINGS DIALOG ──────────────────────────────────────────── */
+dialog#settings-dialog {
+    padding: 0;
+    border: none;
+    background: transparent;
+    color: inherit;
+    max-width: min(420px, 92vw);
+    max-height: 90vh;
+    width: 100%;
+}
+
+dialog#settings-dialog::backdrop {
+    background: rgba(5, 7, 13, 0.85);
+    backdrop-filter: blur(8px);
+    -webkit-backdrop-filter: blur(8px);
+}
+
+.settings-inner {
+    background: linear-gradient(180deg, rgba(18, 24, 38, 0.95), rgba(10, 14, 24, 0.98));
+    border: 1px solid rgba(0, 240, 255, 0.3);
+    border-radius: 8px;
+    overflow: hidden;
+    position: relative;
+}
+
+.settings-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 16px 20px;
+    border-bottom: 1px solid rgba(0, 240, 255, 0.15);
+}
+
+.settings-header h2 {
+    font-family: 'Orbitron', sans-serif;
+    font-weight: 700;
+    font-size: 0.9rem;
+    letter-spacing: 0.3em;
+    color: var(--cyan);
+    margin: 0;
+}
+
+.settings-body {
+    padding: 16px 20px 20px;
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+    max-height: 70vh;
+    overflow-y: auto;
+    touch-action: pan-y pinch-zoom;
+}
+
+.settings-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+}
+
+.settings-row .label {
+    font-family: 'Rajdhani', sans-serif;
+    font-weight: 500;
+    letter-spacing: 0.08em;
+    font-size: 0.92rem;
+    color: rgba(232, 238, 245, 0.85);
+    text-transform: uppercase;
+}
+
+.settings-row .hint {
+    font-family: 'Rajdhani', sans-serif;
+    font-size: 0.72rem;
+    color: rgba(232, 238, 245, 0.45);
+    margin-top: 2px;
+}
+
+.toggle {
+    position: relative;
+    width: 44px;
+    height: 24px;
+    background: rgba(255, 255, 255, 0.1);
+    border-radius: 12px;
+    border: 1px solid rgba(0, 240, 255, 0.3);
+    cursor: pointer;
+    transition: background 200ms;
+}
+
+.toggle::after {
+    content: '';
+    position: absolute;
+    top: 2px;
+    left: 2px;
+    width: 18px;
+    height: 18px;
+    border-radius: 50%;
+    background: #fff;
+    transition: transform 220ms cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+
+.toggle.on {
+    background: rgba(0, 240, 255, 0.35);
+}
+
+.toggle.on::after {
+    transform: translateX(20px);
+}
+
+.settings-divider {
+    height: 1px;
+    background: rgba(0, 240, 255, 0.1);
+    margin: 4px 0;
+}
+
+.settings-section-title {
+    font-family: 'Orbitron', sans-serif;
+    font-size: 0.68rem;
+    letter-spacing: 0.24em;
+    color: var(--magenta);
+    text-transform: uppercase;
+    margin-top: 4px;
+}
+
+.settings-body::-webkit-scrollbar {
+    width: 6px;
+}
+
+.settings-body::-webkit-scrollbar-track {
+    background: rgba(0, 0, 0, 0.3);
+}
+
+.settings-body::-webkit-scrollbar-thumb {
+    background: var(--cyan-dim);
+    border-radius: 3px;
+}
+
+/* ─── PERMISSION OVERLAY ───────────────────────────────────────── */
+#permission-overlay {
+    position: absolute;
+    inset: 0;
+    z-index: 500;
+    background: rgba(5, 7, 13, 0.95);
+    backdrop-filter: blur(10px);
+    -webkit-backdrop-filter: blur(10px);
+    display: none;
+    align-items: center;
+    justify-content: center;
+    padding: 24px;
+}
+
+#permission-overlay.visible {
+    display: flex;
+}
+
+.perm-card {
+    max-width: 420px;
+    width: 100%;
+    background: linear-gradient(180deg, rgba(18, 24, 38, 0.95), rgba(10, 14, 24, 0.98));
+    border: 1px solid rgba(0, 240, 255, 0.3);
+    border-radius: 10px;
+    padding: 28px;
+    position: relative;
+}
+
+.perm-title {
+    font-family: 'Orbitron', sans-serif;
+    font-weight: 700;
+    font-size: 1rem;
+    letter-spacing: 0.24em;
+    color: var(--cyan);
+    margin-bottom: 14px;
+}
+
+.perm-text {
+    font-family: 'Rajdhani', sans-serif;
+    font-size: 0.92rem;
+    line-height: 1.5;
+    color: rgba(232, 238, 245, 0.8);
+    margin-bottom: 20px;
+}
+
+.perm-actions {
+    display: flex;
+    gap: 10px;
+    justify-content: flex-end;
+}

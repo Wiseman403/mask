@@ -1,0 +1,14 @@
+/* ══════════════════════════════════════════════════════════════════
+   INDEX — aggregates every stylesheet in cascade order.
+   Load this single file from <link> to keep index.html lean.
+   ══════════════════════════════════════════════════════════════════ */
+
+@import url('./base.css');
+@import url('./boot.css');
+@import url('./hud.css');
+@import url('./masks.css');
+@import url('./capture.css');
+@import url('./notifications.css');
+@import url('./settings.css');
+@import url('./effects.css');
+@import url('./responsive.css');

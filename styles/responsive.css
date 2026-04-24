@@ -1,0 +1,49 @@
+/* ══════════════════════════════════════════════════════════════════
+   RESPONSIVE — landscape adaptation + narrow-phone tweaks
+   ══════════════════════════════════════════════════════════════════ */
+
+@media (orientation: landscape) and (max-height: 600px) {
+    #hud-top {
+        top: calc(var(--safe-top) + 6px);
+    }
+
+    #hud-bottom {
+        bottom: calc(var(--safe-bottom) + 6px);
+        gap: 6px;
+    }
+
+    .mask-item {
+        width: 52px;
+        height: 70px;
+    }
+
+    .mask-item-thumb {
+        width: 44px;
+        height: 44px;
+    }
+
+    .mask-item-label {
+        font-size: 0.55rem;
+    }
+
+    .capture-btn {
+        width: 58px;
+        height: 58px;
+    }
+
+    .capture-btn::after {
+        width: 42px;
+        height: 42px;
+    }
+}
+
+@media (max-width: 480px) {
+    .hud-btn {
+        font-size: 0.68rem;
+        padding: 8px 10px;
+    }
+
+    .telemetry {
+        font-size: 0.62rem;
+    }
+}

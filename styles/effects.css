@@ -1,0 +1,280 @@
+/* ══════════════════════════════════════════════════════════════════
+   EFFECTS — scanlines, searching reticle, SYSTEM ONLINE flash,
+             cursor reticle, and the prefers-reduced-motion master kill
+   ══════════════════════════════════════════════════════════════════ */
+
+/* ─── SCANLINES / CRT ──────────────────────────────────────────── */
+.scanlines {
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    z-index: 10;
+    background: repeating-linear-gradient(to bottom,
+            rgba(0, 240, 255, 0.025) 0,
+            rgba(0, 240, 255, 0.025) 1px,
+            transparent 1px,
+            transparent 3px);
+    mix-blend-mode: screen;
+    opacity: 0.7;
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .scanlines {
+        display: none;
+    }
+
+    /* Disable every keyframe + long transition site-wide; instant state swaps only. */
+    *,
+    *::before,
+    *::after {
+        animation-duration: 0.001ms !important;
+        animation-iteration-count: 1 !important;
+        transition-duration: 0.001ms !important;
+        scroll-behavior: auto !important;
+    }
+
+    .boot-logo,
+    .boot-ring::before,
+    .boot-ring::after,
+    .hud-panel::before,
+    .capture-btn.recording::after {
+        animation: none !important;
+    }
+}
+
+/* ─── SEARCHING OVERLAY (pulsing reticle while face unlocked) ──── */
+#searching-overlay {
+    position: absolute;
+    inset: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    z-index: 40;
+    pointer-events: none;
+    opacity: 0;
+    transition: opacity 300ms;
+}
+
+#searching-overlay.visible {
+    opacity: 1;
+}
+
+.reticle {
+    width: clamp(120px, 40vw, 220px);
+    height: clamp(120px, 40vw, 220px);
+    position: relative;
+    display: grid;
+    place-items: center;
+}
+
+.reticle::before,
+.reticle::after {
+    content: '';
+    position: absolute;
+    border: 1px solid var(--cyan);
+    opacity: 0.6;
+}
+
+.reticle::before {
+    inset: 0;
+    border-radius: 50%;
+    animation: reticlePulse 2s ease-in-out infinite;
+}
+
+.reticle::after {
+    inset: 15%;
+    border-radius: 50%;
+    animation: reticlePulse 2s ease-in-out infinite 1s;
+}
+
+.reticle-corners {
+    position: absolute;
+    inset: -16px;
+    pointer-events: none;
+}
+
+.reticle-corners span {
+    position: absolute;
+    width: 16px;
+    height: 16px;
+    border: 2px solid var(--cyan);
+}
+
+.reticle-corners span:nth-child(1) {
+    top: 0;
+    left: 0;
+    border-right: none;
+    border-bottom: none;
+}
+
+.reticle-corners span:nth-child(2) {
+    top: 0;
+    right: 0;
+    border-left: none;
+    border-bottom: none;
+}
+
+.reticle-corners span:nth-child(3) {
+    bottom: 0;
+    left: 0;
+    border-right: none;
+    border-top: none;
+}
+
+.reticle-corners span:nth-child(4) {
+    bottom: 0;
+    right: 0;
+    border-left: none;
+    border-top: none;
+}
+
+.reticle-label {
+    position: absolute;
+    bottom: -36px;
+    left: 50%;
+    transform: translateX(-50%);
+    font-family: 'Orbitron', sans-serif;
+    font-size: 0.75rem;
+    letter-spacing: 0.3em;
+    color: var(--cyan);
+    text-transform: uppercase;
+    white-space: nowrap;
+}
+
+.reticle-label::after {
+    content: '...';
+    display: inline-block;
+    width: 18px;
+    text-align: left;
+    animation: dots 1.2s steps(4) infinite;
+}
+
+@keyframes dots {
+    0% {
+        content: '';
+    }
+
+    25% {
+        content: '.';
+    }
+
+    50% {
+        content: '..';
+    }
+
+    75% {
+        content: '...';
+    }
+}
+
+@keyframes reticlePulse {
+
+    0%,
+    100% {
+        transform: scale(1);
+        opacity: 0.6;
+    }
+
+    50% {
+        transform: scale(1.06);
+        opacity: 0.9;
+    }
+}
+
+/* ─── SYSTEM ONLINE FLASH ──────────────────────────────────────── */
+#system-online-flash {
+    position: absolute;
+    inset: 0;
+    z-index: 80;
+    pointer-events: none;
+    display: grid;
+    place-items: center;
+    opacity: 0;
+}
+
+#system-online-flash.fire {
+    animation: sysOnline 1400ms cubic-bezier(0.19, 1, 0.22, 1) forwards;
+}
+
+#system-online-flash .sys-text {
+    font-family: 'Orbitron', sans-serif;
+    font-weight: 800;
+    font-size: clamp(1.2rem, 4vw, 2rem);
+    letter-spacing: 0.4em;
+    color: var(--cyan);
+    text-shadow: 0 0 30px rgba(0, 240, 255, 0.8), 0 0 60px rgba(0, 240, 255, 0.4);
+    padding: 18px 36px;
+    border: 1px solid var(--cyan);
+    background: rgba(5, 7, 13, 0.6);
+}
+
+@keyframes sysOnline {
+    0% {
+        opacity: 0;
+        transform: scale(0.8);
+    }
+
+    30% {
+        opacity: 1;
+        transform: scale(1);
+    }
+
+    70% {
+        opacity: 1;
+        transform: scale(1);
+    }
+
+    100% {
+        opacity: 0;
+        transform: scale(1.2);
+    }
+}
+
+/* ─── RETICLE CURSOR (desktop hover on interactive) ────────────── */
+#cursor-reticle {
+    position: fixed;
+    width: 28px;
+    height: 28px;
+    pointer-events: none;
+    z-index: 9999;
+    opacity: 0;
+    transition: opacity 160ms, transform 80ms ease-out;
+    mix-blend-mode: screen;
+}
+
+#cursor-reticle.visible {
+    opacity: 1;
+}
+
+#cursor-reticle::before,
+#cursor-reticle::after {
+    content: '';
+    position: absolute;
+    background: var(--cyan);
+}
+
+#cursor-reticle::before {
+    width: 100%;
+    height: 1px;
+    top: 50%;
+}
+
+#cursor-reticle::after {
+    width: 1px;
+    height: 100%;
+    left: 50%;
+}
+
+#cursor-reticle .ring {
+    position: absolute;
+    inset: 0;
+    border: 1px solid var(--cyan);
+    border-radius: 50%;
+    opacity: 0.8;
+}
+
+@media (hover: none) {
+    #cursor-reticle {
+        display: none;
+    }
+}

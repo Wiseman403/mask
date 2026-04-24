@@ -1,0 +1,102 @@
+/* ══════════════════════════════════════════════════════════════════
+   CAPTURE — the big shutter button + top-center REC indicator
+   ══════════════════════════════════════════════════════════════════ */
+
+/* ─── CAPTURE BUTTON (shutter-style) ───────────────────────────── */
+.capture-btn {
+    width: 72px;
+    height: 72px;
+    border-radius: 50%;
+    background: rgba(5, 7, 13, 0.85);
+    border: 2px solid rgba(255, 255, 255, 0.3);
+    display: grid;
+    place-items: center;
+    cursor: pointer;
+    position: relative;
+    transition: transform 180ms cubic-bezier(0.34, 1.56, 0.64, 1), border-color 200ms;
+    -webkit-tap-highlight-color: transparent;
+}
+
+.capture-btn::after {
+    content: '';
+    width: 52px;
+    height: 52px;
+    border-radius: 50%;
+    background: radial-gradient(circle at 30% 30%, #fff, #e8eef5 40%, #9aa3b2 100%);
+    box-shadow: 0 0 20px rgba(255, 255, 255, 0.2), inset 0 0 20px rgba(0, 0, 0, 0.2);
+    transition: all 220ms cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+
+.capture-btn:hover {
+    border-color: var(--cyan);
+}
+
+.capture-btn:active::after {
+    transform: scale(0.9);
+}
+
+.capture-btn.recording::after {
+    width: 28px;
+    height: 28px;
+    border-radius: 6px;
+    background: var(--red);
+    animation: recPulse 1s ease-in-out infinite;
+}
+
+@keyframes recPulse {
+
+    0%,
+    100% {
+        box-shadow: 0 0 0 0 rgba(255, 0, 68, 0.6);
+    }
+
+    50% {
+        box-shadow: 0 0 0 12px rgba(255, 0, 68, 0);
+    }
+}
+
+/* ─── REC INDICATOR (top-center MM:SS timer) ───────────────────── */
+#rec-indicator {
+    position: absolute;
+    top: calc(var(--safe-top) + 12px);
+    left: 50%;
+    transform: translateX(-50%);
+    z-index: 60;
+    display: none;
+    align-items: center;
+    gap: 10px;
+    padding: 6px 14px;
+    background: rgba(10, 14, 24, 0.9);
+    border: 1px solid var(--red);
+    border-radius: 20px;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 0.78rem;
+    color: var(--red);
+    backdrop-filter: blur(16px);
+    -webkit-backdrop-filter: blur(16px);
+}
+
+#rec-indicator.active {
+    display: inline-flex;
+}
+
+#rec-indicator::before {
+    content: '';
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background: var(--red);
+    animation: recDot 0.8s ease-in-out infinite;
+}
+
+@keyframes recDot {
+
+    0%,
+    100% {
+        opacity: 1;
+    }
+
+    50% {
+        opacity: 0.2;
+    }
+}

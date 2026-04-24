@@ -1,0 +1,328 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport"
+        content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover" />
+    <meta name="theme-color" content="#05070d" />
+    <meta name="mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+    <title>NEURAL MASK PROTOCOL</title>
+
+    <!-- FONTS -->
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+        href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;500;600;700;800;900&family=Rajdhani:wght@300;400;500;600;700&family=JetBrains+Mono:wght@300;400;500;700&display=swap"
+        rel="stylesheet" />
+
+    <!-- TAILWIND (Play CDN — tokens only; app-specific styles live in styles/) -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        display: ['Orbitron', 'system-ui', 'sans-serif'],
+                        body: ['Rajdhani', 'system-ui', 'sans-serif'],
+                        mono: ['JetBrains Mono', 'ui-monospace', 'monospace']
+                    },
+                    colors: {
+                        obsidian: { 900: '#05070d', 800: '#0a0e18', 700: '#121826' },
+                        cyan: { primary: '#00f0ff', dim: '#0088a8' },
+                        magenta: { primary: '#ff00aa', dim: '#a80074' }
+                    }
+                }
+            }
+        };
+    </script>
+
+    <!-- STYLES — single aggregator pulls every sheet in cascade order -->
+    <link rel="stylesheet" href="./styles/index.css" />
+</head>
+
+<body>
+
+    <!-- IMPORTMAP — Three.js r160 + addons via jsdelivr -->
+    <script type="importmap">
+    {
+        "imports": {
+            "three": "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js",
+            "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"
+        }
+    }
+    </script>
+
+    <div id="root">
+
+        <!-- AR & DEMO CONTAINERS -->
+        <div id="ar-container" aria-hidden="true"></div>
+        <div id="demo-container" class="hidden-util" aria-hidden="true"></div>
+
+        <!-- SEARCHING OVERLAY -->
+        <div id="searching-overlay" aria-live="polite" aria-hidden="true">
+            <div class="reticle">
+                <div class="reticle-corners"><span></span><span></span><span></span><span></span></div>
+                <div class="reticle-label">Searching</div>
+            </div>
+        </div>
+
+        <!-- SYSTEM ONLINE FLASH -->
+        <div id="system-online-flash" aria-hidden="true">
+            <div class="sys-text">// SYSTEM ONLINE</div>
+        </div>
+
+        <!-- LORE TAG -->
+        <div id="lore-tag" aria-live="polite" aria-hidden="true">
+            <div class="lore-title"></div>
+            <div class="lore-subtitle"></div>
+            <div class="lore-text"></div>
+        </div>
+
+        <!-- REC INDICATOR -->
+        <div id="rec-indicator" role="status" aria-live="polite" aria-atomic="true" aria-label="Recording timer">
+            <span id="rec-time">00:00</span>
+        </div>
+
+        <!-- TOAST CONTAINER -->
+        <div id="toast-container" role="region" aria-live="polite" aria-label="Notifications"></div>
+
+        <!-- SCANLINES OVERLAY -->
+        <div class="scanlines" aria-hidden="true"></div>
+
+        <!-- HUD TOP BAR -->
+        <header id="hud-top" role="banner">
+            <div class="hud-panel corner-brackets" style="padding: 6px 12px;">
+                <div style="display:flex;align-items:center;gap:10px;">
+                    <span
+                        style="font-family:'Orbitron',sans-serif;font-weight:800;letter-spacing:0.28em;font-size:0.78rem;color:var(--cyan);">NMP</span>
+                    <span id="mode-badge" class="mode-badge">INIT</span>
+                </div>
+            </div>
+
+            <div style="display:flex;gap:8px;align-items:center;">
+                <button type="button" id="btn-telemetry" class="hud-btn icon" aria-label="Toggle telemetry"
+                    title="Toggle telemetry">
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"
+                        stroke-linecap="round" stroke-linejoin="round">
+                        <path d="M3 12h3l3-9 4 18 3-9h5" />
+                    </svg>
+                </button>
+                <button type="button" id="btn-fullscreen" class="hud-btn icon" aria-label="Fullscreen"
+                    title="Fullscreen (F)">
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"
+                        stroke-linecap="round" stroke-linejoin="round">
+                        <path d="M3 8V3h5M21 8V3h-5M3 16v5h5M21 16v5h-5" />
+                    </svg>
+                </button>
+                <button type="button" id="btn-settings" class="hud-btn icon" aria-label="Settings" title="Settings">
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"
+                        stroke-linecap="round" stroke-linejoin="round">
+                        <circle cx="12" cy="12" r="3" />
+                        <path
+                            d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z" />
+                    </svg>
+                </button>
+            </div>
+        </header>
+
+        <!-- HUD SIDE CONTROLS -->
+        <aside id="hud-side" role="toolbar" aria-label="Camera controls">
+            <button type="button" id="btn-flip" class="hud-btn icon" aria-label="Flip camera">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"
+                    stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M23 4v6h-6M1 20v-6h6" />
+                    <path d="M3.51 9a9 9 0 0 1 14.85-3.36L23 10M1 14l4.64 4.36A9 9 0 0 0 20.49 15" />
+                </svg>
+            </button>
+            <button type="button" id="btn-mirror" class="hud-btn icon" aria-label="Mirror toggle">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"
+                    stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M12 3v18M8 7l-5 5 5 5M16 7l5 5-5 5" />
+                </svg>
+            </button>
+            <button type="button" id="btn-demo" class="hud-btn icon" aria-label="Toggle demo mode">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"
+                    stroke-linecap="round" stroke-linejoin="round">
+                    <circle cx="12" cy="8" r="4" />
+                    <path d="M4 21v-2a6 6 0 0 1 6-6h4a6 6 0 0 1 6 6v2" />
+                </svg>
+            </button>
+        </aside>
+
+        <!-- HUD BOTTOM — TELEMETRY + SLIDER + SELECTOR + CAPTURE -->
+        <main id="hud-bottom">
+            <section id="telemetry-panel" class="hud-panel corner-brackets-full telemetry hidden-util"
+                aria-label="Performance telemetry">
+                <span class="cb-tr"></span><span class="cb-bl"></span>
+                <div class="t-row"><span class="t-label">FPS</span><span class="t-value" id="t-fps">000</span></div>
+                <div class="t-row"><span class="t-label">RENDER MS</span><span class="t-value" id="t-render">00.0</span></div>
+                <div class="t-row"><span class="t-label">CONFIDENCE</span><span class="t-value" id="t-conf">0.00</span></div>
+                <div class="t-row"><span class="t-label">DPR</span><span class="t-value" id="t-dpr">1.00</span></div>
+                <div class="t-row"><span class="t-label">VIEWPORT</span><span class="t-value" id="t-vp">0x0</span></div>
+                <div class="t-row"><span class="t-label">QUALITY</span><span class="t-value" id="t-qual">HIGH</span></div>
+            </section>
+
+            <section class="hud-panel" aria-label="Intensity">
+                <div class="slider-wrap">
+                    <label for="slider-intensity">INTENSITY</label>
+                    <input type="range" id="slider-intensity" min="0" max="100" value="60" aria-label="Intensity" />
+                    <span class="slider-value" id="slider-intensity-val">060</span>
+                </div>
+            </section>
+
+            <section class="hud-panel" aria-label="Mask preset selector">
+                <div id="mask-selector" role="listbox" aria-label="Mask presets" tabindex="0"></div>
+            </section>
+
+            <section class="hud-panel"
+                style="display:flex;align-items:center;justify-content:space-between;padding:10px 16px;gap:12px;">
+                <button type="button" id="btn-photo" class="hud-btn" aria-label="Capture photo (Space)">
+                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"
+                        stroke-linecap="round" stroke-linejoin="round">
+                        <path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z" />
+                        <circle cx="12" cy="13" r="4" />
+                    </svg>
+                    PHOTO
+                </button>
+                <button type="button" id="btn-capture" class="capture-btn" aria-label="Capture / record"></button>
+                <button type="button" id="btn-video" class="hud-btn primary" aria-label="Record video (R)">
+                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"
+                        stroke-linecap="round" stroke-linejoin="round">
+                        <polygon points="23 7 16 12 23 17 23 7" />
+                        <rect x="1" y="5" width="15" height="14" rx="2" ry="2" />
+                    </svg>
+                    VIDEO
+                </button>
+            </section>
+        </main>
+
+        <!-- SETTINGS DIALOG -->
+        <dialog id="settings-dialog" aria-labelledby="settings-title">
+            <div class="settings-inner corner-brackets-full">
+                <span class="cb-tr"></span><span class="cb-bl"></span>
+                <div class="settings-header">
+                    <h2 id="settings-title">// SYSTEM CONFIG</h2>
+                    <button type="button" id="settings-close" class="hud-btn icon" aria-label="Close settings">
+                        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                            stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                            <line x1="18" y1="6" x2="6" y2="18" />
+                            <line x1="6" y1="6" x2="18" y2="18" />
+                        </svg>
+                    </button>
+                </div>
+                <div class="settings-body">
+                    <div class="settings-section-title">Visual</div>
+                    <div class="settings-row">
+                        <div>
+                            <div class="label">Bloom Post-FX</div>
+                            <div class="hint">Screen-space light bloom pass</div>
+                        </div>
+                        <button type="button" class="toggle on" data-setting="bloom" aria-pressed="true"
+                            aria-label="Toggle bloom"></button>
+                    </div>
+                    <div class="settings-row">
+                        <div>
+                            <div class="label">Chromatic Aberration</div>
+                            <div class="hint">RGB-shift post pass</div>
+                        </div>
+                        <button type="button" class="toggle on" data-setting="rgbshift" aria-pressed="true"
+                            aria-label="Toggle chromatic"></button>
+                    </div>
+                    <div class="settings-row">
+                        <div>
+                            <div class="label">Film Grain</div>
+                            <div class="hint">Analog noise overlay</div>
+                        </div>
+                        <button type="button" class="toggle on" data-setting="film" aria-pressed="true"
+                            aria-label="Toggle film grain"></button>
+                    </div>
+                    <div class="settings-row">
+                        <div>
+                            <div class="label">Scanlines</div>
+                            <div class="hint">CRT overlay effect</div>
+                        </div>
+                        <button type="button" class="toggle on" data-setting="scanlines" aria-pressed="true"
+                            aria-label="Toggle scanlines"></button>
+                    </div>
+
+                    <div class="settings-divider"></div>
+                    <div class="settings-section-title">System</div>
+
+                    <div class="settings-row">
+                        <div>
+                            <div class="label">Haptics</div>
+                            <div class="hint">Mobile vibration on events</div>
+                        </div>
+                        <button type="button" class="toggle on" data-setting="haptics" aria-pressed="true"
+                            aria-label="Toggle haptics"></button>
+                    </div>
+                    <div class="settings-row">
+                        <div>
+                            <div class="label">Auto Quality</div>
+                            <div class="hint">Downgrade under load</div>
+                        </div>
+                        <button type="button" class="toggle on" data-setting="autoquality" aria-pressed="true"
+                            aria-label="Toggle auto quality"></button>
+                    </div>
+                    <div class="settings-row">
+                        <div>
+                            <div class="label">Device Orientation Lights</div>
+                            <div class="hint">iOS may request permission</div>
+                        </div>
+                        <button type="button" class="toggle" data-setting="orientation" aria-pressed="false"
+                            aria-label="Toggle orientation lights"></button>
+                    </div>
+
+                    <div class="settings-divider"></div>
+                    <div class="settings-section-title">Shortcuts (Desktop)</div>
+                    <div
+                        style="font-family:'JetBrains Mono',monospace;font-size:0.72rem;color:rgba(232,238,245,0.55);line-height:1.8;">
+                        SPACE — photo<br>
+                        R — record video<br>
+                        ← / → — cycle mask<br>
+                        F — fullscreen<br>
+                        M — mirror toggle<br>
+                        T — telemetry<br>
+                        D — demo mode
+                    </div>
+                </div>
+            </div>
+        </dialog>
+
+        <!-- PERMISSION OVERLAY -->
+        <div id="permission-overlay" role="dialog" aria-labelledby="perm-title">
+            <div class="perm-card corner-brackets-full">
+                <span class="cb-tr"></span><span class="cb-bl"></span>
+                <div class="perm-title" id="perm-title">// CAMERA ACCESS</div>
+                <div class="perm-text" id="perm-text">NEURAL MASK PROTOCOL requires camera access to lock onto your
+                    biometric topology and render the mask overlay in real time. No data is transmitted off-device.
+                </div>
+                <div class="perm-actions">
+                    <button type="button" id="perm-demo" class="hud-btn">DEMO MODE</button>
+                    <button type="button" id="perm-grant" class="hud-btn primary">GRANT ACCESS</button>
+                </div>
+            </div>
+        </div>
+
+        <!-- BOOT SCREEN — overlayed last so it covers everything -->
+        <div id="boot-screen" role="status" aria-live="polite">
+            <div class="boot-logo">NEURAL MASK PROTOCOL</div>
+            <div class="boot-subtitle">v1.0 // BIOMETRIC OVERLAY ENGINE</div>
+            <div class="boot-ring"></div>
+            <div class="boot-status" id="boot-status">AWAITING SIGNAL</div>
+        </div>
+
+        <!-- RETICLE CURSOR -->
+        <div id="cursor-reticle" aria-hidden="true">
+            <div class="ring"></div>
+        </div>
+    </div>
+
+    <!-- APPLICATION ENTRY POINT -->
+    <script type="module" src="./src/main.js"></script>
+</body>
+
+</html>

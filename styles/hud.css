@@ -1,0 +1,284 @@
+/* ══════════════════════════════════════════════════════════════════
+   HUD — panels, layout, buttons, telemetry, mode badge
+   ══════════════════════════════════════════════════════════════════ */
+
+/* ─── HUD PANEL (glassmorphic + rotating conic-gradient border) ── */
+.hud-panel {
+    background: linear-gradient(180deg, rgba(10, 14, 24, 0.82), rgba(5, 7, 13, 0.7));
+    backdrop-filter: blur(18px) saturate(160%);
+    -webkit-backdrop-filter: blur(18px) saturate(160%);
+    border-radius: 6px;
+    position: relative;
+    isolation: isolate;
+}
+
+.hud-panel::before {
+    content: '';
+    position: absolute;
+    inset: -1px;
+    border-radius: inherit;
+    padding: 1px;
+    background: conic-gradient(from var(--angle),
+            rgba(0, 240, 255, 0.0) 0deg,
+            rgba(0, 240, 255, 0.6) 60deg,
+            rgba(255, 0, 170, 0.0) 180deg,
+            rgba(0, 240, 255, 0.6) 300deg,
+            rgba(0, 240, 255, 0.0) 360deg);
+    -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+    mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+    -webkit-mask-composite: xor;
+    mask-composite: exclude;
+    animation: borderRot 8s linear infinite;
+    pointer-events: none;
+    z-index: -1;
+}
+
+@keyframes borderRot {
+    to {
+        --angle: 360deg;
+    }
+}
+
+/* ─── CORNER BRACKETS ──────────────────────────────────────────── */
+.corner-brackets::after,
+.corner-brackets::before {
+    content: '';
+    position: absolute;
+    width: 10px;
+    height: 10px;
+    border: 1px solid var(--hud-color);
+    pointer-events: none;
+}
+
+.corner-brackets::before {
+    top: 4px;
+    left: 4px;
+    border-right: none;
+    border-bottom: none;
+}
+
+.corner-brackets::after {
+    bottom: 4px;
+    right: 4px;
+    border-left: none;
+    border-top: none;
+}
+
+.corner-brackets-full::before,
+.corner-brackets-full::after,
+.corner-brackets-full .cb-tr,
+.corner-brackets-full .cb-bl {
+    content: '';
+    position: absolute;
+    width: 10px;
+    height: 10px;
+    border: 1px solid var(--hud-color);
+    pointer-events: none;
+}
+
+.corner-brackets-full .cb-tr {
+    top: 4px;
+    right: 4px;
+    border-left: none;
+    border-bottom: none;
+}
+
+.corner-brackets-full .cb-bl {
+    bottom: 4px;
+    left: 4px;
+    border-right: none;
+    border-top: none;
+}
+
+/* ─── HUD LAYOUT REGIONS ───────────────────────────────────────── */
+#hud-top {
+    position: absolute;
+    top: calc(var(--safe-top) + 12px);
+    left: calc(var(--safe-left) + 12px);
+    right: calc(var(--safe-right) + 12px);
+    z-index: 50;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 12px;
+    pointer-events: none;
+}
+
+#hud-top>* {
+    pointer-events: auto;
+}
+
+#hud-bottom {
+    position: absolute;
+    bottom: calc(var(--safe-bottom) + 12px);
+    left: calc(var(--safe-left) + 12px);
+    right: calc(var(--safe-right) + 12px);
+    z-index: 50;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    pointer-events: none;
+}
+
+#hud-bottom>* {
+    pointer-events: auto;
+}
+
+#hud-side {
+    position: absolute;
+    top: 50%;
+    right: calc(var(--safe-right) + 12px);
+    transform: translateY(-50%);
+    z-index: 50;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    pointer-events: none;
+}
+
+#hud-side>* {
+    pointer-events: auto;
+}
+
+/* ─── BUTTONS ──────────────────────────────────────────────────── */
+.hud-btn {
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    padding: 8px 14px;
+    background: rgba(10, 14, 24, 0.7);
+    border: 1px solid rgba(0, 240, 255, 0.25);
+    color: var(--cyan);
+    font-family: 'Rajdhani', sans-serif;
+    font-weight: 500;
+    font-size: 0.75rem;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    border-radius: 4px;
+    cursor: pointer;
+    backdrop-filter: blur(12px);
+    -webkit-backdrop-filter: blur(12px);
+    transition: background 200ms cubic-bezier(0.34, 1.56, 0.64, 1),
+        border-color 200ms, color 200ms, transform 120ms cubic-bezier(0.34, 1.56, 0.64, 1);
+    min-width: 36px;
+    min-height: 36px;
+    user-select: none;
+}
+
+.hud-btn:hover {
+    background: rgba(0, 240, 255, 0.12);
+    border-color: rgba(0, 240, 255, 0.8);
+    color: #fff;
+    transform: translateY(-1px);
+}
+
+.hud-btn:active {
+    transform: translateY(0) scale(0.97);
+}
+
+.hud-btn:focus-visible {
+    outline: 2px solid var(--cyan);
+    outline-offset: 2px;
+}
+
+.hud-btn.icon {
+    padding: 8px;
+    min-width: 40px;
+    min-height: 40px;
+}
+
+.hud-btn.primary {
+    border-color: rgba(255, 0, 170, 0.5);
+    color: var(--magenta);
+}
+
+.hud-btn.primary:hover {
+    background: rgba(255, 0, 170, 0.15);
+    border-color: var(--magenta);
+    color: #fff;
+}
+
+.hud-btn.active {
+    background: rgba(0, 240, 255, 0.2);
+    border-color: var(--cyan);
+    color: #fff;
+    box-shadow: 0 0 20px rgba(0, 240, 255, 0.3);
+}
+
+.hud-btn.danger {
+    border-color: rgba(255, 0, 68, 0.5);
+    color: var(--red);
+}
+
+.hud-btn.danger:hover {
+    background: rgba(255, 0, 68, 0.15);
+    border-color: var(--red);
+    color: #fff;
+}
+
+/* ─── TELEMETRY ────────────────────────────────────────────────── */
+.telemetry {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 0.68rem;
+    letter-spacing: 0.05em;
+    line-height: 1.4;
+    color: var(--cyan);
+    padding: 10px 14px;
+}
+
+.telemetry .t-row {
+    display: flex;
+    justify-content: space-between;
+    gap: 16px;
+}
+
+.telemetry .t-label {
+    color: rgba(232, 238, 245, 0.45);
+}
+
+.telemetry .t-value {
+    color: var(--cyan);
+}
+
+.telemetry .t-value.warn {
+    color: var(--amber);
+}
+
+.telemetry .t-value.err {
+    color: var(--red);
+}
+
+/* ─── MODE BADGE ───────────────────────────────────────────────── */
+.mode-badge {
+    font-family: 'Orbitron', sans-serif;
+    font-weight: 700;
+    font-size: 0.68rem;
+    letter-spacing: 0.3em;
+    color: var(--cyan);
+    padding: 4px 10px;
+    border: 1px solid rgba(0, 240, 255, 0.4);
+    background: rgba(10, 14, 24, 0.7);
+    border-radius: 2px;
+    text-transform: uppercase;
+}
+
+.mode-badge.demo {
+    color: var(--magenta);
+    border-color: rgba(255, 0, 170, 0.5);
+}
+
+/* ─── IDLE STATE ───────────────────────────────────────────────── */
+#root.idle #hud-top,
+#root.idle #hud-bottom,
+#root.idle #hud-side {
+    opacity: 0.4;
+    transition: opacity 800ms;
+}
+
+#hud-top,
+#hud-bottom,
+#hud-side {
+    transition: opacity 400ms;
+}

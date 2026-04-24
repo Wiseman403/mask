@@ -1,0 +1,128 @@
+/* ══════════════════════════════════════════════════════════════════
+   BASE — viewport, root variables, reset, AR/demo container overrides
+   ══════════════════════════════════════════════════════════════════ */
+
+@property --angle {
+    syntax: '<angle>';
+    initial-value: 0deg;
+    inherits: false;
+}
+
+:root {
+    --obsidian-900: #05070d;
+    --obsidian-800: #0a0e18;
+    --obsidian-700: #121826;
+    --cyan: #00f0ff;
+    --cyan-dim: #0088a8;
+    --magenta: #ff00aa;
+    --magenta-dim: #a80074;
+    --amber: #ffb300;
+    --green: #00ff88;
+    --red: #ff0044;
+    --hud-color: var(--cyan);
+    --intensity: 0.6;
+    --safe-top: env(safe-area-inset-top, 0px);
+    --safe-bottom: env(safe-area-inset-bottom, 0px);
+    --safe-left: env(safe-area-inset-left, 0px);
+    --safe-right: env(safe-area-inset-right, 0px);
+    --vh: 1vh;
+}
+
+* {
+    box-sizing: border-box;
+    -webkit-tap-highlight-color: transparent;
+}
+
+html,
+body {
+    margin: 0;
+    padding: 0;
+    background: var(--obsidian-900);
+    color: #e8eef5;
+    font-family: 'Rajdhani', system-ui, sans-serif;
+    overflow: hidden;
+    -webkit-font-smoothing: antialiased;
+    text-rendering: optimizeLegibility;
+    overscroll-behavior: none;
+    touch-action: manipulation;
+}
+
+body {
+    width: 100vw;
+    /* Cascading fallback ladder — older iOS (<16) lacks svh/dvh but has
+       the classic 100vh URL-bar-hides-content bug. The JS-driven --vh
+       (set from visualViewport.height) kicks in between 100vh and 100svh
+       so pre-16 Safari gets the real visible height, while modern
+       browsers still win with 100dvh. */
+    height: 100vh;
+    height: calc(var(--vh, 1vh) * 100);
+    height: 100svh;
+    height: 100dvh;
+    position: fixed;
+    inset: 0;
+    background:
+        radial-gradient(1200px 800px at 20% 10%, rgba(0, 240, 255, 0.06), transparent 60%),
+        radial-gradient(900px 700px at 80% 90%, rgba(255, 0, 170, 0.05), transparent 60%),
+        var(--obsidian-900);
+}
+
+#root {
+    position: relative;
+    width: 100%;
+    height: 100%;
+}
+
+/* ─── AR VIEWPORT — OVERRIDE TAILWIND PREFLIGHT ─────────────────── */
+#ar-container {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    overflow: hidden;
+    background: #000;
+    z-index: 0;
+}
+
+/* Tailwind preflight resets img,video,canvas to display:block max-width:100%.
+   MindAR needs unconstrained dimensions with object-fit cover. */
+#ar-container video,
+#ar-container canvas,
+#demo-container canvas {
+    position: absolute !important;
+    top: 0 !important;
+    left: 0 !important;
+    width: 100% !important;
+    height: 100% !important;
+    max-width: none !important;
+    max-height: none !important;
+    min-width: 0 !important;
+    min-height: 0 !important;
+    object-fit: cover !important;
+    display: block !important;
+    transform-origin: center center;
+}
+
+/* We render video via THREE as a background plane; hide the raw DOM video */
+#ar-container video {
+    opacity: 0 !important;
+    pointer-events: none;
+}
+
+#demo-container {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    z-index: 0;
+    background: radial-gradient(ellipse at center, #0a0e18 0%, #05070d 80%);
+}
+
+/* ─── HIDE UTILITIES ───────────────────────────────────────────── */
+.hidden-util {
+    display: none !important;
+}
+
+.invisible-util {
+    visibility: hidden !important;
+    opacity: 0 !important;
+}
